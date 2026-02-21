@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control TVN</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: white;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+            letter-spacing: 5px;
+        }
+        .container {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .status {
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            color: white;
+            font-weight: bold;
+            min-width: 120px;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Colores de botones */
+        #connect { background-color: #4CAF50; } /* Verde */
+        #f1 { background-color: #3498db; } /* Azul */
+        #f2 { background-color: #e67e22; } /* Naranja */
+        #f3 { background-color: #9b59b6; } /* Morado */
+        #f4 { background-color: #e74c3c; } /* Rojo */
+    </style>
+</head>
+<body>
+
+    <h1>TVN</h1>
+    
+    <div class="container">
+        <div class="status" id="status">Estado: Desconectado 🔴</div>
+        <button id="connect" class="btn">CONECTAR ESP32</button>
+        <hr>
+        <button id="f1" class="btn" disabled>Grupo F1</button>
+        <button id="f2" class="btn" disabled>Grupo F2</button>
+        <button id="f3" class="btn" disabled>Grupo F3</button>
+        <button id="f4" class="btn" disabled>Grupo F4</button>
+    </div>
+
+    <script>
+        let port;
+        let writer;
+
+        const connectBtn = document.getElementById('connect');
+        const statusDiv = document.getElementById('status');
+        const buttons = ['f1', 'f2', 'f3', 'f4'];
+
+        connectBtn.addEventListener('click', async () => {
+            try {
+                port = await navigator.serial.requestPort();
+                await port.open({ baudRate: 115200 });
+                
+                writer = port.writable.getWriter();
+                
+                statusDiv.innerText = "Estado: Conectado 🟢";
+                connectBtn.style.display = "none";
+                buttons.forEach(id => document.getElementById(id).disabled = false);
+            } catch (err) {
+                console.error("Error al conectar:", err);
+                alert("No se pudo establecer la conexión serial.");
+            }
+        });
+
+        async function sendCommand(command) {
+            if (writer) {
+                const data = new TextEncoder().encode(command);
+                await writer.write(data);
+            }
+        }
+
+        document.getElementById('f1').addEventListener('click', () => sendCommand('1'));
+        document.getElementById('f2').addEventListener('click', () => sendCommand('2'));
+        document.getElementById('f3').addEventListener('click', () => sendCommand('3'));
+        document.getElementById('f4').addEventListener('click', () => sendCommand('4'));
+    </script>
+</body>
+</html>
